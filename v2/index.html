@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KovaaK's Progress Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+/* Apply saved appearance before first paint so the page doesn't flash the wrong theme. */
+(function () {
+  try {
+    var s = JSON.parse(localStorage.getItem("kvk-settings") || "{}"), r = document.documentElement;
+    var t = s.theme || "system";
+    var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    r.setAttribute("data-theme", dark ? "dark" : "light");
+    if (s.density) r.dataset.density = s.density;
+    if (s.font) r.dataset.font = s.font;
+    if (s.motion) r.dataset.motion = s.motion;
+    if (s.layout) r.dataset.layout = s.layout;
+    if (s.fs) r.style.setProperty("--fs", s.fs);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>Kovaak's <span>Progress</span></h1>
+      <span class="source-chip" id="sourceChip">Sample data</span>
+    </div>
+    <div class="controls">
+      <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+        <button type="button" data-range="7">7d</button>
+        <button type="button" data-range="30">30d</button>
+        <button type="button" data-range="90">90d</button>
+        <button type="button" data-range="365">1y</button>
+        <button type="button" data-range="all" aria-pressed="true">All</button>
+      </div>
+      <button type="button" class="btn primary" id="btnFolder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Load stats folder
+      </button>
+      <button type="button" class="btn" id="btnFiles">Add files</button>
+      <button type="button" class="btn danger" id="btnClear" hidden>Clear data</button>
+      <a class="btn" id="gear" href="#settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="8" cy="18" r="2" fill="var(--surface)"/></svg>
+        Settings
+      </a>
+      <input type="file" id="inFolder" webkitdirectory directory multiple hidden>
+      <input type="file" id="inFiles" accept=".csv" multiple hidden>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="banner" id="banner">
+    <p><strong>You're looking at sample data.</strong> Load your KovaaK's stats folder to see your own progress. It's usually at <code>Steam\steamapps\common\FPSAimTrainer\FPSAimTrainer\stats</code>. You can also drag the folder or any <code>Stats.csv</code> files onto this page. Files are read in your browser and never uploaded.</p>
+    <button type="button" class="btn primary" id="btnFolder2">Load stats folder</button>
+  </div>
+
+  <aside class="rail" aria-label="Scenarios">
+    <div class="rail-head">
+      <input type="search" id="search" placeholder="Search scenarios" aria-label="Search scenarios">
+      <select id="sort" aria-label="Sort scenarios">
+        <option value="runs">Most played</option>
+        <option value="recent">Recently played</option>
+        <option value="improve">Most improved</option>
+        <option value="name">A–Z</option>
+      </select>
+    </div>
+    <nav class="list" id="list"></nav>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<div class="drop" id="drop" hidden><div>Drop stats files or folder</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
